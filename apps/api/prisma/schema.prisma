@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum PriceSearchRunStatus {
+  pending
+  running
+  completed
+  failed
+  partial
+}
+
+enum AvailabilityStatus {
+  available
+  unavailable
+  unknown
+}
+
+enum UserRole {
+  admin
+  viewer
+}
+
+enum UserStatus {
+  pending
+  active
+  disabled
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String
+  picture       String?
+  googleSub     String         @unique @map("google_sub")
+  role          UserRole       @default(viewer)
+  status        UserStatus     @default(pending)
+  lastLoginAt   DateTime?      @map("last_login_at")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  refreshTokens RefreshToken[]
+
+  @@index([status])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  userAgent String?   @map("user_agent")
+  ip        String?
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model Store {
+  id              String                @id @default(cuid())
+  name            String
+  code            String                @unique
+  baseUrl         String
+  requestDelayMs  Int                   @default(300)
+  maxResults      Int                   @default(5)
+  timeoutMs       Int                   @default(8000)
+  isActive        Boolean               @default(true)
+  configJson      Json?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  trackedProducts TrackedProductStore[]
+  priceResults    PriceResult[]
+
+  @@index([isActive, code])
+  @@map("stores")
+}
+
+model TrackedProduct {
+  id              String                @id @default(cuid())
+  internalName    String
+  defaultQuery    String
+  isActive        Boolean               @default(true)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  stores          TrackedProductStore[]
+  priceResults    PriceResult[]
+  priceSearchRuns PriceSearchRun[]
+
+  @@index([isActive])
+  @@index([internalName])
+  @@map("tracked_products")
+}
+
+model TrackedProductStore {
+  id               String         @id @default(cuid())
+  trackedProductId String         @map("tracked_product_id")
+  storeId          String         @map("store_id")
+  isActive         Boolean        @default(true)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  trackedProduct   TrackedProduct @relation(fields: [trackedProductId], references: [id], onDelete: Cascade)
+  store            Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([trackedProductId, storeId])
+  @@index([storeId, isActive])
+  @@index([trackedProductId, isActive])
+  @@map("tracked_product_stores")
+}
+
+model PriceSearchRun {
+  id               String               @id @default(cuid())
+  trackedProductId String               @map("tracked_product_id")
+  status           PriceSearchRunStatus @default(pending)
+  startedAt        DateTime             @default(now())
+  finishedAt       DateTime?
+  summaryJson      Json?
+  trackedProduct   TrackedProduct       @relation(fields: [trackedProductId], references: [id], onDelete: Cascade)
+  priceResults     PriceResult[]
+
+  @@index([trackedProductId, startedAt(sort: Desc)])
+  @@index([status])
+  @@map("price_search_runs")
+}
+
+model PriceResult {
+  id               String             @id @default(cuid())
+  trackedProductId String             @map("tracked_product_id")
+  storeId          String             @map("store_id")
+  priceSearchRunId String?            @map("price_search_run_id")
+  foundName        String
+  officialUrl      String
+  normalPrice      Decimal?           @db.Decimal(10, 2)
+  promoPrice       Decimal?           @db.Decimal(10, 2)
+  unitPriceText    String?
+  availability     AvailabilityStatus @default(unknown)
+  rawPayload       Json?
+  searchedAt       DateTime           @default(now())
+  trackedProduct   TrackedProduct     @relation(fields: [trackedProductId], references: [id], onDelete: Cascade)
+  store            Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  priceSearchRun   PriceSearchRun?    @relation(fields: [priceSearchRunId], references: [id], onDelete: SetNull)
+
+  @@index([trackedProductId, searchedAt(sort: Desc)])
+  @@index([storeId, searchedAt(sort: Desc)])
+  @@index([priceSearchRunId])
+  @@map("price_results")
+}

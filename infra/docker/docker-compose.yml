@@ -1,0 +1,18 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: grupi-price-monitor-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: grupi_price_monitor
+      POSTGRES_USER: grupi
+      POSTGRES_PASSWORD: grupi
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

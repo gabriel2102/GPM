@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "baseUrl": ".",
+    "paths": {
+      "@grupi/shared-types": ["packages/shared-types/src"],
+      "@grupi/shared-types/*": ["packages/shared-types/src/*"],
+      "@grupi/api-contracts": ["packages/api-contracts/src"],
+      "@grupi/api-contracts/*": ["packages/api-contracts/src/*"],
+      "@grupi/ui": ["packages/ui/src"],
+      "@grupi/ui/*": ["packages/ui/src/*"]
+    }
+  }
+}

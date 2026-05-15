@@ -1,0 +1,27 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "outDir": "dist",
+    "incremental": true
+  },
+  "include": [
+    "src/main.ts",
+    "src/app.module.ts",
+    "src/common/**/*.ts",
+    "src/config/**/*.ts",
+    "src/adapters/**/*.ts",
+    "src/modules/stores/**/*.ts",
+    "src/modules/tracked-products/**/*.ts",
+    "src/modules/price-search/**/*.ts",
+    "src/modules/price-results/**/*.ts",
+    "src/modules/dashboard/**/*.ts",
+    "src/modules/health/**/*.ts",
+    "src/modules/auth/**/*.ts",
+    "src/modules/users/**/*.ts"
+  ],
+  "exclude": ["node_modules", "dist"]
+}

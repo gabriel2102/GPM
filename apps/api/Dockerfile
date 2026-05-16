@@ -19,7 +19,9 @@ COPY packages/shared-types/package.json ./packages/shared-types/
 COPY packages/ui/package.json ./packages/ui/
 
 # Instala solo lo necesario para @grupi/api y sus dependencias del workspace.
-RUN pnpm install --frozen-lockfile --filter @grupi/api...
+# --no-frozen-lockfile: deja que pnpm 10 migre el lockfile v6 (de pnpm 8) si hace falta.
+# Cuando regeneres el lockfile localmente con pnpm 10, podemos volver a --frozen-lockfile.
+RUN pnpm install --no-frozen-lockfile --filter @grupi/api...
 
 # Copia el código fuente.
 COPY apps/api ./apps/api

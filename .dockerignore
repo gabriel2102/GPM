@@ -1,0 +1,24 @@
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/coverage
+**/*.log
+
+# Secretos (jamás dentro de la imagen)
+**/.env
+**/.env.*
+!**/.env.example
+
+# Git y assets de dev
+.git
+.github
+.claude
+.vscode
+
+# Cosas del web (no aplican a la API)
+apps/web
+
+# Build artifacts antiguos
+**/*.tsbuildinfo
+_tmp_*

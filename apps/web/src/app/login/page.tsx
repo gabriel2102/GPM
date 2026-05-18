@@ -72,9 +72,9 @@ export default async function LoginPage({ searchParams }: Props) {
               Acceso interno
             </h1>
             <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">
-              Inicia sesión con la cuenta de tu Workspace
+              Inicia sesión con la cuenta
               <br />
-              <span className="font-mono text-zinc-300">grupi.cl</span>
+              <span className="font-mono text-zinc-300">Grupi</span>
             </p>
           </div>
 
